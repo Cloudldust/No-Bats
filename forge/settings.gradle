@@ -1,0 +1,29 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
+
+rootProject.name = 'nobats-forge'
+
+// One subproject per supported Minecraft version. Project names cannot contain dots,
+// so the Gradle project names are v1_20_1 / v1_21_1 while the directories keep the real version.
+//
+// ForgeGradle 6 works for both targets, so a single Gradle version can build them:
+//   * 1.20.1 uses Forge 47.x, where the runtime still needs reobfuscation.
+//   * 1.21.1 uses Forge 52.x, which runs on Mojang mappings (reobf = false).
+// The 1.21.1 target is compiled against 52.1.0, the first 52.x release, so that every 52.x
+// build satisfies the runtime range declared in mods.toml.
+include 'v1_20_1'
+include 'v1_21_1'
+
+project(':v1_20_1').projectDir = file('1.20.1')
+project(':v1_21_1').projectDir = file('1.21.1')

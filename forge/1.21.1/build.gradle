@@ -1,0 +1,117 @@
+plugins {
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+}
+
+ext {
+    // Minecraft 1.20.x targets Java 17; 1.21.x targets Java 21.
+    minecraft_version = '1.21.1'
+    minecraft_version_range = '[1.21.1,1.22)'
+    // Compile against the first release of the 52 line so that every API used here is guaranteed
+    // to exist on every 52.x build; the runtime range below is what actually gates loading.
+    forge_version = '52.1.0'
+    forge_version_range = '[52,)'
+    loader_version_range = '[52,)'
+    mapping_channel = 'official'
+    mapping_version = '1.21.1'
+    java_release = 21
+}
+
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = "${mod_id}-${minecraft_version}-forge"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_release)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+
+    // Forge 1.20.5+ runs on Mojang mappings, so no reobfuscation is needed.
+    reobf = false
+
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+    }
+}
+
+sourceSets.main.resources {
+    // Resources shared by every loader/version target in this repository.
+    srcDir rootProject.file('../common/resources')
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            forge_version          : forge_version,
+            forge_version_range    : forge_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_release
+}
+
+// Forge 1.20.5+ discovers mods per classpath entry, and rejects a directory that contains
+// META-INF/mods.toml without the matching @Mod class next to it. Putting resources and classes in
+// the same output directory keeps runClient/runServer working. The shipped jar is unaffected (it
+// already contains both), but the dev run configurations need this.
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+
