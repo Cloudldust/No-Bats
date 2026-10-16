@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "nobats",
+  "version": "${version}",
+  "name": "No Bats",
+  "description": "Prevents bats from ever entering the world. Natural spawns, structure spawns, spawners, spawn eggs and /summon are all blocked, and bats already present in a saved world are removed.",
+  "authors": [
+    "Cloudldust"
+  ],
+  "license": "MIT",
+  "icon": "nobats.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.antibat.nobats.NoBats"
+    ]
+  },
+  "mixins": [
+    "nobats.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.1"
+  }
+}
