@@ -13,13 +13,16 @@
 
 | Minecraft | 加载器 | 产物 | 加载器版本范围 | Java（运行游戏） |
 | --- | --- | --- | --- | --- |
-| 1.20.1 | Forge | `nobats-1.20.1-forge-1.1.0.jar` | Forge 47 线的 47 及以上（`[47,)`） | 17 |
-| 1.20.1 | Fabric | `nobats-1.20.1-fabric-1.1.0.jar` | Fabric Loader 0.15.0+（无需 Fabric API） | 17 |
-| 1.21.1 | Forge | `nobats-1.21.1-forge-1.1.0.jar` | Forge 52 线的 52 及以上（`[52,)`） | 21 |
-| 1.21.1 | Fabric | `nobats-1.21.1-fabric-1.1.0.jar` | Fabric Loader 0.15.0+（无需 Fabric API） | 21 |
-| 1.21.1 | NeoForge | `nobats-1.21.1-neoforge-1.1.0.jar` | NeoForge 21.1.x（`[21.1.1,)`） | 21 |
+| 1.20.1 | Forge | `nobats-1.20.1-forge-1.2.0.jar` | Forge 47 线的 47 及以上（`[47,)`） | 17 |
+| 1.20.1 | Fabric | `nobats-1.20.1-fabric-1.2.0.jar` | Fabric Loader 0.15.0+（无需 Fabric API） | 17 |
+| 1.20.1 | NeoForge | `nobats-1.20.1-neoforge-1.2.0.jar` | NeoForge 47.1.x（`[47.1.9,)`） | 17 |
+| 1.21.1 | Forge | `nobats-1.21.1-forge-1.2.0.jar` | Forge 52 线的 52 及以上（`[52,)`） | 21 |
+| 1.21.1 | Fabric | `nobats-1.21.1-fabric-1.2.0.jar` | Fabric Loader 0.15.0+（无需 Fabric API） | 21 |
+| 1.21.1 | NeoForge | `nobats-1.21.1-neoforge-1.2.0.jar` | NeoForge 21.1.x（`[21.1.1,)`） | 21 |
 
-加载器兼容性：每个目标都针对**该加载器线路的首个发布版**编译（Forge `47.1.0` / `52.1.0`、NeoForge `21.1.1`），因此代码里用到的 API 在同线路的每个版本上都一定存在；运行期依赖范围则放宽。若要调整范围，改对应 `gradle.properties` 里的 `forge_version_range` / `neo_version_range` 即可（`forge_version`、`neo_version` 只是编译目标）。
+加载器兼容性：每个目标都针对该加载器线路的较早发布版编译（Forge `47.1.0` / `52.1.0`、NeoForge `21.1.1` / `47.1.9`），运行期依赖范围则放宽。若要调整范围，改对应 `gradle.properties` 里的 `forge_version_range` / `neo_version_range` 即可（`forge_version`、`neo_version` 只是编译目标）。
+
+关于 NeoForge 1.20.1：它与 Legacy Forge 1.20.1 的 API 相同——使用同一套 `net.minecraftforge.*` 包，并且注册在 mod id `forge` 下（显示名称为 "NeoForge"）。因此 NeoForge 1.20.1 目标使用 ModDevGradle 的 `legacyforge` 插件构建，针对 `net.neoforged:forge:1.20.1-47.1.9` 编译，并在元数据里把加载器依赖声明为 `forge [47.1.9,)`。`47.1.9` 是最早自带“按 Forge 版本命名开发用 jar”的 FancyModLoader 的 NeoForge 1.20.1 版本（与 ModDevGradle 的命名一致），所以它是 `runClient` / `runServer` 的最低版本；发布用的 jar 本身不含 Mixin，代码与 Forge 1.20.1 目标相同。
 
 ## 安装
 
@@ -100,9 +103,10 @@ private void nobats$blockBatFromJoiningLevel(EntityAccess entity, boolean loaded
 | `common/resources/` | 所有目标共享的资源：图标与两个语言文件。 |
 | `fabric/` | Fabric 构建根目录（Gradle 9.7.1、Loom 1.14.10），每个 Minecraft 版本一个子项目。 |
 | `forge/` | Forge 构建根目录（Gradle 8.12.1、ForgeGradle 6），每个 Minecraft 版本一个子项目。 |
+| `neoforge/1.20.1/` | NeoForge 1.20.1 构建根目录（Gradle 8.14.9、ModDevGradle `legacyforge` 插件 2.0.148）。 |
 | `neoforge/1.21.1/` | NeoForge 1.21.1 构建根目录（Gradle 9.2.1、ModDevGradle 2.0.148）。 |
 
-每个目标都是自包含的 Gradle 工程：`fabric/1.20.1`、`fabric/1.21.1`、`forge/1.20.1`、`forge/1.21.1`、`neoforge/1.21.1`。Minecraft 1.20.x 目标使用 Java 17，1.21.x 目标使用 Java 21。
+每个目标都是自包含的 Gradle 工程：`fabric/1.20.1`、`fabric/1.21.1`、`forge/1.20.1`、`forge/1.21.1`、`neoforge/1.20.1`、`neoforge/1.21.1`。Minecraft 1.20.x 目标使用 Java 17，1.21.x 目标使用 Java 21。
 
 ## 从源码构建
 
@@ -123,21 +127,26 @@ cd ..\forge
 # NeoForge 1.21.1（Gradle 9.2.1）
 cd ..\neoforge\1.21.1
 .\gradlew.bat build
+
+# NeoForge 1.20.1（Gradle 8.14.9，legacyforge 插件）
+cd ..\neoforge\1.20.1
+.\gradlew.bat build
 ```
 
-请先把 `JAVA_HOME` 指向 JDK 21（例如 `$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'`）。NeoForge 构建也支持 `-Pjdk21_path=<路径>`，详见 `neoforge/1.21.1/gradle.properties`。
+请先把 `JAVA_HOME` 指向 JDK 21（例如 `$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'`）。NeoForge 1.21.1 构建也支持 `-Pjdk21_path=<路径>`，详见 `neoforge/1.21.1/gradle.properties`。
 
 产物位置：
 
 | 目标 | 产物 |
 | --- | --- |
-| Fabric 1.20.1 | `fabric/1.20.1/build/libs/nobats-1.20.1-fabric-1.1.0.jar` |
-| Fabric 1.21.1 | `fabric/1.21.1/build/libs/nobats-1.21.1-fabric-1.1.0.jar` |
-| Forge 1.20.1 | `forge/1.20.1/build/libs/nobats-1.20.1-forge-1.1.0.jar` |
-| Forge 1.21.1 | `forge/1.21.1/build/libs/nobats-1.21.1-forge-1.1.0.jar` |
-| NeoForge 1.21.1 | `neoforge/1.21.1/build/libs/nobats-1.21.1-neoforge-1.1.0.jar` |
+| Fabric 1.20.1 | `fabric/1.20.1/build/libs/nobats-1.20.1-fabric-1.2.0.jar` |
+| Fabric 1.21.1 | `fabric/1.21.1/build/libs/nobats-1.21.1-fabric-1.2.0.jar` |
+| Forge 1.20.1 | `forge/1.20.1/build/libs/nobats-1.20.1-forge-1.2.0.jar` |
+| Forge 1.21.1 | `forge/1.21.1/build/libs/nobats-1.21.1-forge-1.2.0.jar` |
+| NeoForge 1.20.1 | `neoforge/1.20.1/build/libs/nobats-1.20.1-neoforge-1.2.0.jar` |
+| NeoForge 1.21.1 | `neoforge/1.21.1/build/libs/nobats-1.21.1-neoforge-1.2.0.jar` |
 
-每个目标都带有运行配置，例如在 `fabric/` 或 `forge/` 下执行 `.\gradlew.bat :v1_20_1:runServer`（首次运行需接受 `eula.txt`；本地测试请把 `online-mode` 设为 `false`）。
+每个目标都带有运行配置，例如在 `fabric/` 或 `forge/` 下执行 `.\gradlew.bat :v1_20_1:runServer`，或在 `neoforge/1.20.1` 下执行 `.\gradlew.bat runServer`（首次运行需接受 `eula.txt`；本地测试请把 `online-mode` 设为 `false`）。
 
 ## 许可证
 

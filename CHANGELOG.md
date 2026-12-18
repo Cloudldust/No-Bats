@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- 新增 **NeoForge 1.20.1** 目标：`nobats-1.20.1-neoforge-1.2.0.jar`，与现有的 Forge 1.20.1、Fabric 1.20.1 等目标并存，仓库结构不变（`neoforge/1.20.1/` 为独立构建根目录）。
+- NeoForge 1.20.1 与 Legacy Forge 1.20.1 的 API 相同（同一套 `net.minecraftforge.*` 包，加载器注册在 mod id `forge` 下、显示名为 "NeoForge"），因此使用 ModDevGradle 的 `legacyforge` 插件 2.0.148 + Gradle 8.14.9 + Java 17 构建；发布 jar 由该插件自动 reobf 到 SRG，**不使用 Mixin**，代码与 Forge 1.20.1 目标一致（纯运行时 `EntityJoinLevelEvent` 处理）。
+- 编译目标为 `net.neoforged:forge:1.20.1-47.1.9`，元数据里把加载器依赖声明为 `forge [47.1.9,)`（`minecraft [1.20.1,1.21)`）。`47.1.9` 是最早自带“按 Forge 版本命名开发用 jar”的 FancyModLoader（47.1.40）的 1.20.1 NeoForge；更早的 47.1.5 / 47.1.8（FML 47.1.37）按 FML 版本命名，与 ModDevGradle 的命名不一致，会导致 `runClient` / `runServer` 启动失败。
+- 所有目标的 `mod_version` 同步升到 **1.2.0**，产物名相应变为 `nobats-<mc>-<loader>-1.2.0.jar`。
+- 验证：NeoForge 1.20.1 目标的开发环境（MDG `runServer`）与真实 NeoForge 1.20.1-47.1.106 生产服务器都通过：`remove_bats=false` 时蝙蝠可正常生成；`remove_existing_bats=false` 时存档旧蝙蝠保留、新生成被拦截；`remove_existing_bats=true` 时存档蝙蝠在区块载入时被清除；`/summon` 的蝙蝠均不会进入世界，对照生物（猪）不受影响。
+
 ## 1.1.0
 
 - 新增多加载器 / 多版本支持：**Forge 1.20.1、Fabric 1.20.1、Forge 1.21.1、Fabric 1.21.1**，并保留 **NeoForge 1.21.1**，全部在同一仓库、同一条 `main` 分支上维护。
